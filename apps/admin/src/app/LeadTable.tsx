@@ -2,38 +2,42 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import type { Lead } from '@/db/schema'
+import type { Lead } from '@lead-collector/db'
 import { updateLead, deleteLead } from '@/app/actions'
 
 export default function LeadTable({ leads }: { leads: Lead[] }) {
   const router = useRouter()
-  const [editingLead, setEditingLead] = useState<Lead | null>(null)
+  const [editingId, setEditingId] = useState<number | null>(null)
   const [formData, setFormData] = useState({ name: '', email: '', phone: '' })
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
 
   function openEdit(lead: Lead) {
-    setEditingLead(lead)
+    setEditingId(lead.id)
     setFormData({ name: lead.name, email: lead.email, phone: lead.phone })
     setError('')
   }
 
   function closeModal() {
-    setEditingLead(null)
+    setEditingId(null)
     setError('')
   }
 
   function handleDelete(id: number) {
     startTransition(async () => {
-      await deleteLead(id)
-      router.refresh()
+      const result = await deleteLead(id)
+      if (result.success) {
+        router.refresh()
+      } else {
+        setError(result.message)
+      }
     })
   }
 
   function handleSave() {
-    if (!editingLead) return
+    if (editingId === null) return
     startTransition(async () => {
-      const result = await updateLead(editingLead.id, formData)
+      const result = await updateLead(editingId, formData)
       if (result.success) {
         closeModal()
         router.refresh()
@@ -106,7 +110,7 @@ export default function LeadTable({ leads }: { leads: Lead[] }) {
         </tbody>
       </table>
 
-      {editingLead && (
+      {editingId !== null && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
           onClick={closeModal}
