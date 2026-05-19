@@ -1,11 +1,35 @@
 'use server'
 
-import { db, leads, handleDbError } from '@lead-collector/db'
-import type { Lead, ActionState } from '@lead-collector/db'
+import { db, leads, notes, handleDbError } from '@lead-collector/db'
+import type { Lead, Note, ActionState } from '@lead-collector/db'
 import { eq, desc } from 'drizzle-orm'
 
 export async function getLeads(): Promise<Lead[]> {
   return db.select().from(leads).orderBy(desc(leads.createdAt))
+}
+
+export async function getNotesByLead(leadId: number): Promise<Note[]> {
+  return db.select().from(notes).where(eq(notes.leadId, leadId)).orderBy(desc(notes.createdAt))
+}
+
+export async function createNote(leadId: number, content: string): Promise<ActionState & { note?: Note }> {
+  const trimmed = content?.trim()
+  if (!trimmed) return { success: false, message: '메모 내용을 입력해주세요.' }
+  try {
+    const [note] = await db.insert(notes).values({ leadId, content: trimmed }).returning()
+    return { success: true, message: '메모가 저장되었습니다.', note }
+  } catch (err) {
+    return handleDbError(err)
+  }
+}
+
+export async function deleteNote(id: number): Promise<ActionState> {
+  try {
+    await db.delete(notes).where(eq(notes.id, id))
+    return { success: true, message: '메모가 삭제되었습니다.' }
+  } catch (err) {
+    return handleDbError(err)
+  }
 }
 
 export async function updateLead(
