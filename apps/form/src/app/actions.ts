@@ -43,3 +43,21 @@ export async function submitLead(
 
   return { success: true, message: '제출이 완료되었습니다. 감사합니다!' }
 }
+
+export async function reportError(errorMessage: string, digest?: string): Promise<void> {
+  try {
+    await resend.emails.send({
+      from: process.env.EMAIL_FROM ?? 'onboarding@resend.dev',
+      to: 'eggcorp2024@gmail.com',
+      subject: `[Lead Collector] 에러 발생`,
+      html: `
+        <p><strong>에러가 발생했습니다.</strong></p>
+        <p><strong>메시지:</strong> ${errorMessage}</p>
+        ${digest ? `<p><strong>에러 코드:</strong> ${digest}</p>` : ''}
+        <p><strong>시각:</strong> ${new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</p>
+      `,
+    })
+  } catch {
+    // 이메일 전송 실패 시 에러를 전파하지 않음
+  }
+}
