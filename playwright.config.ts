@@ -18,24 +18,24 @@ export default defineConfig({
     {
       name: 'form',
       testMatch: '**/lead-form.spec.ts',
-      use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:3000' },
+      use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:8000' },
     },
     {
       name: 'admin',
       testMatch: ['**/admin-auth.spec.ts', '**/admin-crud.spec.ts'],
-      use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:3001' },
+      use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:8001' },
     },
   ],
   webServer: [
     {
       command: 'npm run dev:form',
-      url: 'http://localhost:3000',
+      url: 'http://localhost:8000',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
     {
       command: 'npm run dev:admin',
-      url: 'http://localhost:3001',
+      url: 'http://localhost:8001',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },

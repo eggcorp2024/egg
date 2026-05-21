@@ -3,14 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev -p 8000",
     "build": "next build",
-    "start": "next start -p 3000",
+    "start": "next start -p 8000",
     "lint": "eslint"
   },
   "dependencies": {
     "@lead-collector/db": "*",
     "next": "16.2.6",
+    "posthog-js": "^1.374.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "resend": "^6.12.3"
