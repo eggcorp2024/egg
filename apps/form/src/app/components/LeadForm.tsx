@@ -8,6 +8,7 @@ const initialState = { success: false, message: '' }
 export function LeadForm() {
   const [state, formAction, pending] = useActionState(submitLead, initialState)
 
+
   if (state.success) {
     return (
       <div className="rounded-xl border border-green-200 bg-green-50 p-6 text-center text-green-700">
